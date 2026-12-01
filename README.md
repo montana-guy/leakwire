@@ -1,4 +1,5 @@
 <p align="center"><img src="docs/banner.webp" alt="leakwire: your AI remembers every key you ever gave it" width="100%"></p>
+<p align="center"><img src="docs/demo.gif" alt="leakwire demo — find the keys, wipe them" width="100%"></p>
 
 # leakwire
 
