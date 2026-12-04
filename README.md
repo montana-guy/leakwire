@@ -3,6 +3,8 @@
 
 # leakwire
 
+[![Release](https://img.shields.io/github/v/release/montana-guy/leakwire)](https://github.com/montana-guy/leakwire/releases/tag/v0.1.0)
+
 **Every API key you ever pasted into Claude Code, Codex, Cursor or Gemini is still sitting on
 your disk, in plain text.** Your AI tools save every chat, forever. leakwire finds those keys,
 tells you in plain English what each one can do in the wrong hands, links you straight to the
