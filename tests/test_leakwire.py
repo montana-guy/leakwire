@@ -152,6 +152,16 @@ class ScanAndFixTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(["--no-ai", str(clean)]), 0)
 
+    def test_home_option_scans_another_profile(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["--home", str(self.fh.home), "--json"])
+        self.assertEqual(code, 1)
+        tools = {f["tool"] for l in json.loads(out.getvalue())["leaks"] for f in l["found_in"]}
+        self.assertIn("Claude Code chats", tools)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--home", str(self.fh.home / "nope")]), 2)
+
     def test_report_never_prints_full_keys(self):
         out = io.StringIO()
         with redirect_stdout(out):
