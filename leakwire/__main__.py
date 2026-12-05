@@ -16,7 +16,7 @@ from .detectors import mask
 from .locations import ai_locations
 from .scanner import Results, redact, scan_paths, scan_site
 
-USE_COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
+USE_COLOR = (sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR"))) and os.environ.get("NO_COLOR") is None
 
 
 def c(code, text):
@@ -106,6 +106,8 @@ def main(argv=None):
     ap.add_argument("paths", nargs="*", help="extra folders or files to scan (repos, .env files)")
     ap.add_argument("--site", action="append", default=[], metavar="URL",
                     help="scan a live website and its JavaScript bundles (repeatable)")
+    ap.add_argument("--home", metavar="DIR",
+                    help="scan the AI tools of another user profile (default: yours)")
     ap.add_argument("--no-ai", action="store_true", help="skip AI tool folders; scan only what you name")
     ap.add_argument("--fix", action="store_true", help="wipe found keys from AI chat logs and history")
     ap.add_argument("--yes", action="store_true", help="with --fix: don't ask for confirmation")
@@ -113,8 +115,11 @@ def main(argv=None):
     ap.add_argument("--version", action="version", version=f"leakwire {__version__}")
     args = ap.parse_args(argv)
 
-    home = os.path.expanduser("~")
-    spots = [] if args.no_ai else ai_locations()
+    home = os.path.abspath(args.home) if args.home else os.path.expanduser("~")
+    if not os.path.isdir(home):
+        print(f"No such folder: {home}", file=sys.stderr)
+        return 2
+    spots = [] if args.no_ai else ai_locations(home)
     spots += [("Folder you named", os.path.abspath(p)) for p in args.paths]
     if not spots and not args.site:
         print("Nothing to scan: no AI tools found and no paths given.")
